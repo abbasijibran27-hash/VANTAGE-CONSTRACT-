@@ -99,6 +99,7 @@ body.cur-on #cur,body.cur-on #ring{opacity:1}
 .burger{display:none;width:46px;height:46px;border:1px solid var(--line);flex-direction:column;justify-content:center;align-items:center;gap:6px}
 .burger i{width:18px;height:1px;background:var(--lime);transition:.4s var(--ease)}
 .burger.x i:first-child{transform:translateY(3.5px) rotate(45deg)}.burger.x i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+@media(max-width:1420px){.nav{gap:15px}.nav a.nl{letter-spacing:.1em;font-size:11px}.hdr-in{gap:16px}.hdr-cta .btn-sm{padding:12px 13px;letter-spacing:.1em}}
 @media(max-width:1220px){.nav,.hdr-cta .hm-hide{display:none}.burger{display:flex}}
 .mnav{position:fixed;inset:0;z-index:55;background:var(--obs);padding:104px var(--pad) 40px;display:flex;flex-direction:column;transform:translateY(-102%);transition:transform .7s var(--ease);overflow:auto}
 .mnav.open{transform:none}
@@ -128,7 +129,7 @@ body.cur-on #cur,body.cur-on #ring{opacity:1}
 @media(min-width:761px){.hero-fb svg{width:70%;margin-left:auto}}
 .hero-grad{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(23,25,24,.94) 0%,rgba(23,25,24,.62) 38%,rgba(23,25,24,0) 68%),linear-gradient(0deg,rgba(23,25,24,.92) 0%,rgba(23,25,24,0) 38%)}
 .hero-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(92px,13vh,150px)}
-.hero h1{max-width:12.5ch;margin:26px 0 26px}
+.hero h1{max-width:12.5ch;margin:26px 0 26px;font-size:clamp(40px,min(8vw,11.5vh),132px)}
 .hero .lead{max-width:50ch}
 .hero .btns{margin-top:36px}
 .hero-meta{position:absolute;z-index:2;top:118px;right:var(--pad);font:400 10.5px/2 var(--fm);letter-spacing:.1em;text-align:right;opacity:.62;border-right:1px solid var(--cu);padding-right:14px;text-transform:uppercase}
@@ -487,7 +488,6 @@ body.is-admin .hdr,body.is-admin .mnav{display:none}
 <body>
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
 <div id="loader" aria-hidden="true"><div class="ld"><div class="ld-top"><span>Vantage Construct</span><span>Engineering Tomorrow</span></div><div class="ld-bar"><i></i></div></div></div>
-<div id="cur" aria-hidden="true"></div><div id="ring" aria-hidden="true"></div>
 <header class="hdr" id="hdr"></header>
 <nav class="mnav" id="mnav" aria-label="Mobile navigation"></nav>
 <main id="main" tabindex="-1"></main>
@@ -526,7 +526,7 @@ settings:{company:'Vantage Construct',tagline:'Engineering Tomorrow. Building Be
  stats:[[20,'+','Years of delivery'],[140,'+','Projects delivered'],[18,'','Countries'],[3200,'+','Professionals']]},
 pcats:['Commercial','Residential','Industrial','Infrastructure','Institutional','Hospitality','Mixed-Use'],
 bcats:['Industry','Engineering','Architecture','Company News','Project Updates','Sustainability'],
-nav:[{label:'About',path:'/about',show:true},{label:'Services',path:'/services',show:true},{label:'Projects',path:'/projects',show:true},{label:'Process',path:'/process',show:true},{label:'Industries',path:'/industries',show:true},{label:'Insights',path:'/insights',show:true},{label:'Careers',path:'/careers',show:true},{label:'Contact',path:'/contact',show:true}],
+nav:[{label:'Home',path:'/',show:true},{label:'About',path:'/about',show:true},{label:'Services',path:'/services',show:true},{label:'Projects',path:'/projects',show:true},{label:'Process',path:'/process',show:true},{label:'Industries',path:'/industries',show:true},{label:'Insights',path:'/insights',show:true},{label:'Careers',path:'/careers',show:true},{label:'Contact',path:'/contact',show:true}],
 seo:{},
 projects:[
 {slug:'meridian-tower',name:'Meridian Tower',cat:'Commercial',loc:'Dubai, UAE',year:2024,status:'Completed',area:'148,000 m²',value:420,floors:62,type:'tower',featured:true,
@@ -715,7 +715,7 @@ const refCode=(p)=>{const d=new Date(),a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let 
 
 async function initDB(){
  DB.load();
- if(DB.d&&DB.d._v===SEED_VERSION)return;
+ if(DB.d&&DB.d._v===SEED_VERSION){if(Array.isArray(DB.d.nav)&&!DB.d.nav.some(n=>n.path==='/')){DB.d.nav.unshift({label:'Home',path:'/',show:true});DB.save()}return}
  const d=JSON.parse(JSON.stringify(SEED));d._v=SEED_VERSION;const t0=Date.now(),day=864e5,ago=n=>new Date(t0-n*day).toISOString();
  d.projects.forEach((p,i)=>Object.assign(p,{id:'pr'+(i+1),published:true,images:[],video:'',createdAt:ago(60-i)}));
  d.services.forEach((s,i)=>s.id='sv'+(i+1));
@@ -1145,7 +1145,7 @@ function buildHeader(){const nav=DB.d.nav.filter(n=>n.show);const svc=pub('servi
  $('#mnav').innerHTML=nav.map((n,i)=>`<a href="#${esc(n.path)}">${esc(n.label)}<span>${String(i+1).padStart(2,'0')}</span></a>`).join('')+`<a href="#/portal">Client Portal<span>→</span></a><div class="btns"><a class="btn btn-cu" href="#/quote">Start Your Project ${arrow}</a></div>`;
  $('#burger').onclick=()=>{const o=!$('#mnav').classList.contains('open');$('#mnav').classList.toggle('open',o);$('#burger').classList.toggle('x',o);$('#burger').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''}}
 function closeMnav(){const m=$('#mnav');if(m&&m.classList.contains('open')){m.classList.remove('open');$('#burger').classList.remove('x');$('#burger').setAttribute('aria-expanded','false');document.body.style.overflow=''}}
-function updateNav(path){$$('.nav a.nl').forEach(a=>a.classList.toggle('act',path===a.dataset.p||path.startsWith(a.dataset.p+'/')))}
+function updateNav(path){$$('.nav a.nl').forEach(a=>a.classList.toggle('act',path===a.dataset.p||(a.dataset.p!=='/'&&path.startsWith(a.dataset.p+'/'))))}
 function footer(){const S=DB.d.settings;return `<footer class="ftr"><div class="wrap"><div class="ftr-top"><div><h2 class="d2">${esc(S.ctaTitle)}</h2><a class="btn btn-cu" href="#/quote">Start Your Project ${arrow}</a></div><form class="news" id="newsForm" novalidate><label for="nEmail">Newsletter — engineering insights, quarterly</label>${hp}<div class="row field"><input id="nEmail" name="email" type="email" placeholder="Your email address" autocomplete="email"><button>Subscribe →</button></div><p class="small muted mt1">No spam. Unsubscribe any time.</p></form></div>
 <div class="ftr-cols"><div><h6>Company</h6><a href="#/about">About us</a><a href="#/process">Our process</a><a href="#/careers">Careers</a><a href="#/insights">Insights & news</a><a href="#/contact">Contact</a></div><div><h6>Services</h6>${pub('services').slice(0,6).map(s=>`<a href="#/services/${s.slug}">${esc(s.name)}</a>`).join('')}<a href="#/services">All services →</a></div><div><h6>Projects</h6>${DB.d.pcats.map(c=>`<a href="#/projects?cat=${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</div><div><h6>Contact</h6><p>${esc(S.hq)}</p><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><p>${esc(S.phone)}</p><a href="#/portal">Client portal</a></div></div>
 <div class="ftr-word" aria-hidden="true">VANTAGE</div><div class="ftr-bot"><span>© ${new Date().getFullYear()} ${esc(S.company)} — ${esc(S.tagline)} · Fictional company, demo content.</span><span><a href="#/privacy">Privacy</a> · <a href="#/portal">Client Portal</a> · <a href="#/admin">Admin</a></span></div></div></footer>`}
@@ -1527,7 +1527,7 @@ function initIntegrations(){const S=DB.d.settings;if(S.gaId&&/^G-[A-Z0-9]{4,14}$
 /* ================= BOOT ================= */
 let LOADED=false;
 (async function boot(){try{await initDB()}catch(e){console.error(e)}
- buildHeader();initIntegrations();initCursor();addEventListener('hashchange',render);render();
+ buildHeader();initIntegrations();addEventListener('hashchange',render);render();
  const done=()=>{if(LOADED)return;LOADED=true;$('#loader').classList.add('done');const h=$('#heroH');h&&h.classList.add('in')};
  setTimeout(done,REDUCE?100:1200)})();
 
