@@ -1,6 +1,6 @@
 {
   // Static site: Cloudflare serves everything in ./public
-  "name": "vantage-construct",
+  "name": "vantage-constract",
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./public",
