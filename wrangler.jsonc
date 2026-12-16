@@ -3,6 +3,9 @@
   "name": "vantage-constract",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
+  // One permanent link only: no extra per-version preview links
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
