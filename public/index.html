@@ -500,6 +500,27 @@ body.is-admin .hdr,body.is-admin .mnav{display:none}
 @media(max-width:760px){.ayah-tr{grid-template-columns:1fr}.ayah-ar{max-width:none}}
 .ayah-ar .vnum{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border:1px solid var(--cu);border-radius:50%;font-size:.42em;line-height:1;color:var(--cu);vertical-align:middle;margin:0 .15em}
 .ayah-tr div[dir=rtl] .lbl{font-size:14px;letter-spacing:0;font-family:'Noto Nastaliq Urdu',serif;text-align:right}
+.phero{overflow:hidden}.phero>.wrap{position:relative;z-index:1}
+.pbg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55}
+.pbg canvas{display:block;width:100%!important;height:100%!important}
+@media(max-width:760px){.pbg{opacity:.3}}
+/* site updates */
+.scode{max-width:760px}
+.scode-row{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.scode-row input{flex:1;min-width:220px;background:transparent;border:1px solid var(--line);padding:18px 20px;font:500 20px var(--fh);letter-spacing:.12em;text-transform:uppercase;outline:none;color:var(--lime)}
+.scode-row input:focus{border-color:var(--cu)}
+.sres-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.sres-pr{text-align:right}.sres-pr b{display:block;font:500 56px/1 var(--fh);color:var(--cu)}.sres-pr span{font:500 10.5px var(--fh);letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+.sday{display:grid;grid-template-columns:110px 1fr;gap:28px;border-top:1px solid var(--line);padding:32px 0}
+.sday-date b{display:block;font:500 52px/1 var(--fh);color:var(--lime)}.sday-date span{font:500 11px var(--fh);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+.sday-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+.sday-cols h5{font:500 10.5px var(--fh);letter-spacing:.2em;text-transform:uppercase;color:var(--cu);margin-bottom:6px}
+.svids{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:20px}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}.vid iframe,.vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}.sphotos .plate{aspect-ratio:4/3}
+@media(max-width:700px){.sday{grid-template-columns:1fr;gap:10px}.sday-cols{grid-template-columns:1fr}}
+.ayah{background:linear-gradient(180deg,rgba(43,32,27,.96),rgba(23,25,24,.94) 70%);position:relative}
+.svids{grid-template-columns:repeat(auto-fill,minmax(300px,560px))}
 </style>
 </head>
 <body>
@@ -533,7 +554,7 @@ const COUNTRIES=['United Kingdom','United States','United Arab Emirates','Saudi 
 
 const SEED={
 settings:{company:'Vantage Construct',tagline:'Engineering Tomorrow. Building Beyond.',
- heroTitle:'WE ENGINEER THE FUTURE. WE BUILD WHAT LASTS.',
+ heroTitle:'PRECISION IN EVERY BEAM. LEGACY IN EVERY BUILD.',
  heroText:'From visionary architectural concepts to complex infrastructure developments, Vantage Construct transforms ambitious ideas into enduring realities.',
  introTitle:'An engineering-led builder for projects that shape cities.',
  introText:'Vantage Construct brings architects, engineers and builders into one accountable team. We take responsibility from the first feasibility sketch to the last commissioning certificate — so complex projects stay coherent, safe and on programme.',
@@ -544,7 +565,7 @@ settings:{company:'Vantage Construct',tagline:'Engineering Tomorrow. Building Be
  stats:[[20,'+','Years of delivery'],[140,'+','Projects delivered'],[18,'','Countries'],[3200,'+','Professionals']]},
 pcats:['Commercial','Residential','Industrial','Infrastructure','Institutional','Hospitality','Mixed-Use'],
 bcats:['Industry','Engineering','Architecture','Company News','Project Updates','Sustainability'],
-nav:[{label:'Home',path:'/',show:true},{label:'About',path:'/about',show:true},{label:'Services',path:'/services',show:true},{label:'Projects',path:'/projects',show:true},{label:'Process',path:'/process',show:true},{label:'Industries',path:'/industries',show:true},{label:'Insights',path:'/insights',show:true},{label:'Careers',path:'/careers',show:true},{label:'Contact',path:'/contact',show:true}],
+nav:[{label:'Home',path:'/',show:true},{label:'About',path:'/about',show:true},{label:'Services',path:'/services',show:true},{label:'Projects',path:'/projects',show:true},{label:'Process',path:'/process',show:true},{label:'Industries',path:'/industries',show:true},{label:'Site Updates',path:'/site-updates',show:true},{label:'Careers',path:'/careers',show:true}],
 seo:{},
 projects:[
 {slug:'meridian-tower',name:'Meridian Tower',cat:'Commercial',loc:'Dubai, UAE',year:2024,status:'Completed',area:'148,000 m²',value:420,floors:62,type:'tower',featured:true,
@@ -741,11 +762,12 @@ async function initDB(){
  DB.load();
  if(DB.d&&DB.d._v===SEED_VERSION){if(Array.isArray(DB.d.nav)&&!DB.d.nav.some(n=>n.path==='/')){DB.d.nav.unshift({label:'Home',path:'/',show:true})}
   const mg=DB.d._mig||(DB.d._mig=[]);if(!mg.includes('careers2')){const J=DB.t('jobs');SEED.jobs.forEach((sj,i)=>{const ex=J.find(j=>j.slug===sj.slug);if(ex){ex.dept=sj.dept}else{J.push(Object.assign(JSON.parse(JSON.stringify(sj)),{id:'jb'+(i+1)+'m',posted:new Date(Date.now()-(2+i)*864e5).toISOString(),createdAt:nowISO()}))}});mg.push('careers2')}
+  if(!mg.includes('nav3')){DB.d.nav=JSON.parse(JSON.stringify(SEED.nav));if(DB.d.settings.heroTitle==='WE ENGINEER THE FUTURE. WE BUILD WHAT LASTS.')DB.d.settings.heroTitle=SEED.settings.heroTitle;mg.push('nav3')}
   DB.save();return}
  const d=JSON.parse(JSON.stringify(SEED));d._v=SEED_VERSION;const t0=Date.now(),day=864e5,ago=n=>new Date(t0-n*day).toISOString();
  d.projects.forEach((p,i)=>Object.assign(p,{id:'pr'+(i+1),published:true,images:[],video:'',createdAt:ago(60-i)}));
  d.services.forEach((s,i)=>s.id='sv'+(i+1));
- d.jobs.forEach((j,i)=>Object.assign(j,{id:'jb'+(i+1),posted:ago(2+i*3),createdAt:ago(2+i*3)}));d._mig=['careers2'];
+ d.jobs.forEach((j,i)=>Object.assign(j,{id:'jb'+(i+1),posted:ago(2+i*3),createdAt:ago(2+i*3)}));d._mig=['careers2','nav3'];
  d.posts.forEach((p,i)=>Object.assign(p,{id:'po'+(i+1),published:true,createdAt:p.date}));
  d.team.forEach((p,i)=>p.id='tm'+(i+1));d.testimonials.forEach((p,i)=>p.id='ts'+(i+1));
  d.users=[];for(const u of SEED_USERS)d.users.push({id:'us_'+u.role,...u,active:true,pass:await hashPw(DEMO_PW,u.email),createdAt:ago(120)});
@@ -780,8 +802,8 @@ function notify(title,text,link){DB.t('notifications').unshift({id:uid('nt'),tit
 
 /* ---------- AUTH ---------- */
 const PERMS={super:'*',
- admin:['dashboard','projects','services','categories','customers','inquiries','quotations','jobs','applications','team','testimonials','blog','media','pages','navigation','seo','messages','newsletter','analytics','notifications','users','settings','audit'],
- pm:['dashboard','projects','categories','inquiries','quotations','media','notifications'],
+ admin:['dashboard','siteupdates','projects','services','categories','customers','inquiries','quotations','jobs','applications','team','testimonials','blog','media','pages','navigation','seo','messages','newsletter','analytics','notifications','users','settings','audit'],
+ pm:['dashboard','siteupdates','projects','categories','inquiries','quotations','media','notifications'],
  content:['dashboard','services','categories','blog','testimonials','team','media','pages','navigation','seo','notifications'],
  hr:['dashboard','jobs','applications','team','notifications'],
  sales:['dashboard','customers','inquiries','quotations','messages','newsletter','analytics','notifications']};
@@ -922,17 +944,18 @@ function track(path){if(path.startsWith('/admin'))return;const a=DB.d.analytics|
 /* ================= PUBLIC SITE ================= */
 const CLEAN=[];function cleanup(){while(CLEAN.length){try{CLEAN.pop()()}catch(e){}}}
 const pub=t=>DB.t(t).filter(x=>x.published!==false);
+const doneP=()=>pub('projects').filter(p=>p.status==='Completed');
 const findSlug=(t,s)=>DB.t(t).find(x=>x.slug===s&&x.published!==false&&x.open!==false);
 function pImg(p,i=0,variant='dark'){const im=p.images&&p.images[i];return im&&/^data:image\//.test(im)?`<img src="${im}" alt="${esc(p.name)} — image ${i+1}" loading="lazy" decoding="async">`:plate(p.type,p.slug+i,variant,`${p.name} — architectural illustration ${i+1}`)}
-function pCard(p,ar=''){return `<a class="pcard" href="#/projects/${esc(p.slug)}" data-r><div class="plate ${ar}">${pImg(p)}<span class="tag">${esc(p.cat)}</span><span class="st st-${slugify(p.status)}">${esc(p.status)}</span></div><div class="pmeta"><span>${esc(p.loc)}</span><span>${esc(p.year)}</span>${p.area?`<span>${esc(p.area)}</span>`:''}</div><h3>${esc(p.name)}</h3><p class="muted">${esc(p.summary)}</p></a>`}
+function pCard(p,ar=''){return `<a class="pcard" href="#/projects/${esc(p.slug)}" data-r><div class="plate ${ar}">${pImg(p)}<span class="tag">${esc(p.cat)}</span><span class="st st-completed">✓ Completed · Verified</span></div><div class="pmeta"><span>${esc(p.loc)}</span><span>${esc(p.year)}</span>${p.area?`<span>${esc(p.area)}</span>`:''}</div><h3>${esc(p.name)}</h3><p class="muted">${esc(p.summary)}</p></a>`}
 function postCard(p,i){const types=['tower','bridge','mixed','institutional','housing','road'];return `<a class="pcard" href="#/insights/${esc(p.slug)}" data-r><div class="plate ar32">${plate(types[i%6],p.slug,i%2?'light':'dark',p.title)}<span class="tag">${esc(p.cat)}</span></div><div class="pmeta"><span>${fmtDate(p.date)}</span><span>${esc(p.author)}</span></div><h3>${esc(p.title)}</h3><p class="muted">${esc(p.excerpt)}</p></a>`}
 function ctaBand(title,text,btn='Start Your Project',href='/quote'){return `<section class="cta"><svg class="cta-lines" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:18},(_,i)=>`<line x1="${i*70}" y1="0" x2="${i*70+300}" y2="600" stroke="#fff"/>`).join('')}</svg><div class="wrap" style="position:relative"><div class="eyebrow" style="color:#fff" data-r>Project inquiry</div><h2 class="d1 split mt2">${splitWords(title)}</h2><div class="g2 mt3" style="align-items:end"><p class="lead" style="opacity:.92" data-r>${esc(text)}</p><div class="btns" data-r style="justify-content:flex-end"><a class="btn btn-dark" href="#${href}">${esc(btn)} ${arrow}</a><a class="btn" href="#/contact">Talk to our team</a></div></div></div></section>`}
 const DEMO_NOTE='<p class="note">Fictional company: names, figures, projects and quotes on this site are demo content for a portfolio presentation.</p>';
 
 /* ---------- HOME ---------- */
-function vHome(){const S=DB.d.settings,P=pub('projects'),feat=P.filter(p=>p.featured).slice(0,5),posts=pub('posts').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3),T=pub('testimonials'),svc=s=>DB.d.services.find(x=>x.slug===s)||{};
+function vHome(){const S=DB.d.settings,P=doneP(),feat=P.filter(p=>p.featured).concat(P.filter(p=>!p.featured)).slice(0,4),posts=pub('posts').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3),T=pub('testimonials'),svc=s=>DB.d.services.find(x=>x.slug===s)||{};
  const pillars=['high-rise-building-construction','infrastructure-development','structural-engineering','architectural-design','design-and-build','project-management'].map(svc).filter(x=>x.name);
- const cs=['meridian-tower','halden-crossing-bridge'].map(s=>P.find(p=>p.slug===s)).filter(Boolean);
+ const cs=['meridian-tower','the-lumen-hotel'].map(s=>P.find(p=>p.slug===s)).filter(Boolean).concat(P).filter((x,i,a)=>a.indexOf(x)===i).slice(0,2);
  const html=`
 <section class="hero" id="hero" aria-label="Introduction">
  <div class="hero-canvas" id="heroCanvas" aria-hidden="true"></div>
@@ -945,7 +968,7 @@ function vHome(){const S=DB.d.settings,P=pub('projects'),feat=P.filter(p=>p.feat
 </section>
 <section class="sec light" id="intro"><div class="wrap"><div class="g-73"><div><div class="eyebrow" data-r>01 — Who we are</div><h2 class="d2 split mt2">${splitWords(S.introTitle)}</h2></div><div style="align-self:end"><p class="lead" data-r>${esc(S.introText)}</p><a class="link mt3" href="#/about" data-r>About Vantage ${arrow}</a></div></div>
  <div class="stats mt4">${S.stats.map(([n,suf,l])=>`<div class="stat" data-r><b><span data-count="${+n}">0</span><sup>${esc(suf)}</sup></b><span>${esc(l)}</span></div>`).join('')}</div><p class="note">Statistics are illustrative demo figures for a fictional company.</p></div></section>
-<section class="sec" id="featured"><div class="wrap">${shead('02 — Featured projects','Landmarks engineered to endure.','A selection of towers, crossings and campuses — each a story of engineering judgement under real constraints.')}
+<section class="sec" id="featured"><div class="wrap">${shead('02 — Completed projects','Landmarks engineered to endure.','Verified, completed work — towers, campuses and communities, each a story of engineering judgement under real constraints.')}
  <div class="feat">${feat.map((p,i)=>pCard(p,i===0?'ar45':i===1?'ar11':'ar32')).join('')}</div><div class="mt4" data-r><a class="btn" href="#/projects">View all projects ${arrow}</a></div></div></section>
 <section class="sec graph"><div class="wrap">${shead('03 — Core expertise','Six disciplines. One accountable team.','We integrate design, engineering and construction so that decisions are made once — by the people who will deliver them.')}
  <div class="hl c3">${pillars.map((s,i)=>`<a class="tile" href="#/services/${s.slug}" data-r><span class="num">0${i+1}</span><h3>${esc(s.name)}</h3><p>${esc(s.summary)}</p><span class="ar">→</span></a>`).join('')}</div></div></section>
@@ -975,7 +998,7 @@ ${ctaBand(S.ctaTitle,'Share your brief and our team will respond within two work
   setTimeout(()=>{const h=$('#heroH');h&&h.classList.add('in')},LOADED?60:1150)}}}
 
 /* ---------- ABOUT ---------- */
-function vAbout(){const team=DB.t('team');const cr=[['Home','/'],['About','/about']];
+function vAbout(_,q,toContact){q=q||new URLSearchParams();const team=DB.t('team');const cr=toContact?[['Home','/'],['About & Contact','/contact']]:[['Home','/'],['About','/about']];const CB=contactBlock(q);
  const html=`${phero('About Vantage Construct','Engineering-led. Builder by conviction.','We were founded on a simple idea: the people who design a building should be accountable for how it is built. Two decades later, that idea still shapes every project.',cr)}
 <section class="sec light"><div class="wrap g-73"><div><div class="eyebrow" data-r>Company overview</div><h2 class="d3 mt2" data-r>An international construction and engineering group delivering complex buildings and infrastructure across the UK, Middle East and Asia.</h2></div><div style="align-self:end"><p data-r>Vantage Construct integrates architecture, engineering, construction and project management under one roof. Our clients include developers, governments, healthcare providers and institutions who need certainty on complex projects.</p>${DEMO_NOTE}</div></div></section>
 <section class="sec"><div class="wrap"><div class="hl c3">${[['Philosophy','Engineer first, build with conviction. We solve problems on paper — or in the model — before they reach the site.'],['Vision','To be the most trusted engineering-led builder for projects that shape cities and regions.'],['Mission','To turn ambitious ideas into safe, enduring and low-carbon places through integrated design and delivery.']].map(([t,d])=>`<div data-r><span class="num">${t}</span><p class="d4 mt2">${d}</p></div>`).join('')}</div></div></section>
@@ -986,8 +1009,8 @@ function vAbout(){const team=DB.t('team');const cr=[['Home','/'],['About','/abou
  <div class="hl c4 mt4">${['Structural','Civil & geotechnical','MEP','Digital & BIM'].map((t,i)=>`<div data-r><span class="num">0${i+1}</span><h4 class="d4 mt2">${t}</h4></div>`).join('')}</div></div></section>
 <section class="sec graph"><div class="wrap">${shead('Company values','What we will not compromise.','')}<div class="hl c3">${[['Safety without exception','Everyone goes home safe, every day.'],['Integrity','We say what we will do, then do it — and report honestly when things change.'],['Engineering curiosity','We question assumptions and test options.'],['Long-term thinking','We build for the decades after handover.'],['Collaboration','Clients, designers and supply partners as one team.'],['Respect','For people, communities and the places we work.']].map(([t,d])=>`<div class="tile" data-r><h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
 <section class="sec"><div class="wrap g2">${[['Quality standards','Project quality plans, inspection and test plans, hold points and independent testing — tracked digitally from first pour to final certificate.'],['Health & safety commitment','Visible leadership, permit-to-work systems, daily briefings and a culture where anyone can stop unsafe work.'],['Environmental responsibility','Carbon budgets, waste diversion, dust and noise control, and protection of ecology around every site.'],['Certifications & credentials','Management systems aligned to ISO 9001, ISO 14001, ISO 45001 and ISO 19650. Demo content — verify real certification before publishing.']].map(([t,d])=>`<div data-r style="border-top:1px solid var(--line);padding-top:28px"><h3 class="d4">${t}</h3><p class="muted mt1">${d}</p></div>`).join('')}</div></section>
-${ctaBand('Build with an accountable team.','Tell us about your project and meet the people who would lead it.')}`;
- return {title:'About Us',desc:'Company overview, philosophy, leadership, values and standards of Vantage Construct (fictional demo company).',html,schema:[crumbSchema(cr)]}}
+${CB.html}`;
+ return {title:toContact?'Contact':'About & Contact',desc:'About Vantage Construct — company overview, leadership and values — plus office locations, contact form and inquiry tracking.',html,schema:[crumbSchema(cr),{'@type':'AboutPage',name:'About Vantage Construct'},{'@type':'ContactPage',name:'Contact Vantage Construct'}],mount(){CB.mount();if(toContact||q.get('type')==='consult'){setTimeout(()=>{const t=$(q.get('type')==='consult'?'#cform':'#contact');t&&window.scrollTo({top:t.getBoundingClientRect().top+scrollY-80})},120)}}}}
 
 /* ---------- SERVICES ---------- */
 function vServices(){const cr=[['Home','/'],['Services','/services']];const S=pub('services');const cats=['Construction','Engineering','Design','Management'];let n=0;
@@ -996,7 +1019,7 @@ function vServices(){const cr=[['Home','/'],['Services','/services']];const S=pu
  ${ctaBand('Not sure which service you need?','Describe the outcome you want. We will recommend the right scope and procurement route.','Request a consultation','/contact?type=consult')}`;
  return {title:'Services',desc:'Construction, engineering, design and project management services from Vantage Construct.',html,schema:[crumbSchema(cr)]}}
 function vService({slug}){const s=findSlug('services',slug);if(!s)return v404();const cr=[['Home','/'],['Services','/services'],[s.name,'/services/'+s.slug]];
- const rel=pub('projects').filter(p=>s.pcats.includes(p.cat)).slice(0,3);const types={Construction:'tower',Engineering:'bridge',Design:'mixed',Management:'institutional'};
+ const rel=doneP().filter(p=>s.pcats.includes(p.cat)).slice(0,3);const types={Construction:'tower',Engineering:'bridge',Design:'mixed',Management:'institutional'};
  const faqs=[[`What does your ${s.name.toLowerCase()} service include?`,`It typically covers ${s.caps.join(', ').toLowerCase()} — scoped to your project's stage, procurement route and risk profile.`],['Can you work with our existing architects or consultants?','Yes. We regularly join projects mid-stream, either as a delivery partner to your design team or by novating designers into a design-and-build contract.'],['How do you control cost and programme?','Through stage-gated cost plans, a resource-loaded programme and monthly earned-value reporting, all linked to the coordinated model.'],[`Where do you deliver ${s.name.toLowerCase()}?`,`Our teams work from ${DB.d.offices.map(o=>o.city).join(', ')} and support projects across the UK, Middle East and Asia-Pacific.`]];
  const html=`${phero(s.cat+' services',s.name,s.summary,cr,`<div class="btns mt3" data-r><a class="btn btn-cu" href="#/contact?type=consult&service=${s.slug}">Request a consultation ${arrow}</a><a class="btn" href="#/quote">Start a project</a></div>`)}
 <section class="sec-s"><div class="wrap"><div class="plate ar219" data-r>${plate(types[s.cat]||'tower',s.slug,'dark',s.name)}</div></div></section>
@@ -1010,12 +1033,12 @@ ${ctaBand('Request a consultation.',`Speak with our ${s.name.toLowerCase()} spec
 
 /* ---------- PROJECTS ---------- */
 function vProjects(_,q){const cr=[['Home','/'],['Projects','/projects']];const cats=DB.d.pcats;
- const html=`${phero('Project portfolio','Built to be remembered.','Towers, crossings, campuses and communities — explore by sector, search by name or location, and open any project for the full story.',cr)}
+ const html=`${phero('Completed projects','Built, handed over, verified.','Every project here is completed and verified. Explore by sector, search by name or location, and open any project for photos, specifications and the full story.',cr)}
 <section class="sec-s"><div class="wrap"><div class="toolbar"><div class="chips" id="pcats" role="group" aria-label="Filter by category"><button class="chip on" data-c="">All</button>${cats.map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
  <div style="display:flex;gap:20px;flex-wrap:wrap"><div class="field"><label for="psearch">Search</label><input id="psearch" type="search" placeholder="Name or location"></div><div class="field"><label for="psort">Sort</label><select id="psort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Name A–Z</option><option value="val">Value: high to low</option></select></div></div></div>
  <p class="muted small mb2" id="pcount" aria-live="polite"></p><div class="g3" id="pgrid"></div><div class="pager" id="ppager"></div></div></section>${ctaBand('Your project could be next.','Share your brief and receive a response within two working days.')}`;
  return {title:'Projects',desc:'Portfolio of commercial, residential, industrial, infrastructure, institutional, hospitality and mixed-use projects.',html,schema:[crumbSchema(cr)],mount(){const st={c:q.get('cat')||'',s:'',o:'new',p:1};const per=6;
-  const draw=()=>{let L=pub('projects').filter(p=>(!st.c||p.cat===st.c)&&(!st.s||(p.name+' '+p.loc+' '+p.cat).toLowerCase().includes(st.s)));
+  const draw=()=>{let L=doneP().filter(p=>(!st.c||p.cat===st.c)&&(!st.s||(p.name+' '+p.loc+' '+p.cat).toLowerCase().includes(st.s)));
    L.sort((a,b)=>st.o==='az'?a.name.localeCompare(b.name):st.o==='val'?(b.value||0)-(a.value||0):st.o==='old'?a.year-b.year:b.year-a.year);
    const pages=Math.max(1,Math.ceil(L.length/per));st.p=Math.min(st.p,pages);const slice=L.slice((st.p-1)*per,st.p*per);
    $('#pcount').textContent=`${L.length} project${L.length===1?'':'s'}${st.c?' in '+st.c:''}${st.s?` matching “${st.s}”`:''}`;
@@ -1028,18 +1051,18 @@ function vProjects(_,q){const cr=[['Home','/'],['Projects','/projects']];const c
   $('#ppager').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;st.p=+b.dataset.pg;draw();$('#pgrid').scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'start'})};draw()}}}
 function projTimeline(p){const y=+p.year||2026,ph=[['Design',y-4],['Approvals',y-3],['Enabling works',y-3],['Structure',y-2],['Envelope & MEP',y-1],['Handover',y]];const now=new Date().getFullYear();
  return ph.map(([t,yy],i)=>({t,yy,done:p.status==='Completed'||(p.status==='In Progress'&&yy<now)||(p.status==='Design Phase'&&i===0)}))}
-function vProject({slug}){const p=findSlug('projects',slug);if(!p)return v404();const cr=[['Home','/'],['Projects','/projects'],[p.name,'/projects/'+p.slug]];
- const rel=pub('projects').filter(x=>x.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,3);
+function vProject({slug}){const p=findSlug('projects',slug);if(!p||p.status!=='Completed')return v404();const cr=[['Home','/'],['Projects','/projects'],[p.name,'/projects/'+p.slug]];
+ const rel=doneP().filter(x=>x.id!==p.id).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)).slice(0,3);
  const gal=[0,1,2,3,4].map(i=>({h:(p.images&&p.images[i])?pImg(p,i):plate(p.type,p.slug+'g'+i,i%2?'light':'dark',p.name+' — gallery '+(i+1))}));
  const vid=p.video?(/\.mp4($|\?)/i.test(p.video)?`<video controls preload="none" style="width:100%;aspect-ratio:16/9;background:#000" src="${esc(p.video)}"></video>`:`<a class="btn" href="${esc(p.video)}" target="_blank" rel="noopener noreferrer">Watch project film ${arrow}</a>`):'';
  const html=`<section class="phero" style="padding-bottom:0;border:0"><div class="wrap">${crumbs(cr)}<div class="eyebrow" data-r>${esc(p.cat)} · ${esc(p.loc)}</div><h1 class="d1 split" style="max-width:none">${splitWords(p.name)}</h1><p class="lead mt2" data-r>${esc(p.summary)}</p></div></section>
-<section class="sec-s"><div class="wrap"><div class="plate ar219" data-r>${pImg(p,0)}<span class="st st-${slugify(p.status)}">${esc(p.status)}</span></div>
+<section class="sec-s"><div class="wrap"><div class="plate ar219" data-r>${pImg(p,0)}<span class="st st-completed">✓ Completed · Verified</span></div>
  <div class="metas mt3" data-r>${[['Category',p.cat],['Location',p.loc],['Status',p.status],[p.status==='Completed'?'Completed':'Target completion',p.year],['Size',p.area],['Value',p.value?'USD '+p.value+'m':'—']].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div></div></section>
 <section class="sec-s"><div class="wrap g-73"><div><div class="eyebrow" data-r>Project overview</div><p class="d4 mt2" data-r>${esc(p.overview)}</p><div class="eyebrow mt4" data-r>Project scope</div><ul class="blist mt2" data-r>${(p.scope||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><div class="eyebrow" data-r>Specifications</div><table class="specs mt2" data-r><tbody>${(p.specs||[]).map(([k,v])=>`<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></div></section>
 <section class="sec-s graph"><div class="wrap"><div class="g-37"><div><div class="eyebrow" data-r>3D visualisation</div><h2 class="d3 mt2" data-r>Massing model</h2><p class="muted mt2" data-r>Drag to rotate. A simplified massing study generated from the project’s design parameters.</p></div><div class="massing" id="massing" data-r><span class="mlabel">${esc(p.name)} · massing study · drag to orbit</span></div></div></div></section>
 <section class="sec-s"><div class="wrap"><div class="eyebrow mb2" data-r>Challenges & solutions</div>${(p.challenges||[]).map(([c,s2])=>`<div class="cs" data-r><div><h5>Challenge</h5><p>${esc(c)}</p></div><div><h5>Solution</h5><p>${esc(s2)}</p></div></div>`).join('')}</div></section>
 <section class="sec-s"><div class="wrap"><div class="eyebrow mb3" data-r>Timeline</div><div class="ptl" data-r>${projTimeline(p).map(t=>`<div class="${t.done?'done':''}"><b>${t.t}</b><span>${t.yy}</span></div>`).join('')}</div></div></section>
-<section class="sec-s"><div class="wrap"><div class="eyebrow mb3" data-r>Gallery — architectural imagery & construction record</div><div class="gal" id="gal">${gal.map((g,i)=>`<button data-lb="${i}" aria-label="Open image ${i+1}"><div class="plate">${g.h}</div></button>`).join('')}</div>${vid?`<div class="mt3">${vid}</div>`:''}<p class="note">Illustrations are generated placeholders. Upload real photography and renders in Admin → Projects.</p></div></section>
+<section class="sec-s"><div class="wrap"><div class="eyebrow mb3" data-r>Gallery — architectural imagery & construction record</div><div class="gal" id="gal">${gal.map((g,i)=>`<button data-lb="${i}" aria-label="Open image ${i+1}"><div class="plate">${g.h}</div></button>`).join('')}</div>${vid?`<div class="mt3">${vid}</div>`:''}<p class="note">Illustrations are placeholders until real site photography is uploaded in Admin → Projects.</p></div></section>
 <section class="sec-s graph"><div class="wrap"><div class="eyebrow mb3" data-r>Related projects</div><div class="g3">${rel.map(x=>pCard(x,'ar32')).join('')}</div></div></section>
 ${ctaBand('Planning something similar?','Talk to the team that delivered '+p.name+'.')}`;
  return {title:p.name,desc:p.summary,html,schema:[crumbSchema(cr),{'@type':'CreativeWork',name:p.name,description:p.summary,locationCreated:{'@type':'Place',name:p.loc},creator:{'@type':'Organization',name:'Vantage Construct'}}],mount(){initMassing($('#massing'),p);bindLightbox($('#gal'))}}}
@@ -1063,7 +1086,7 @@ function vIndustries(){const cr=[['Home','/'],['Industries','/industries']];cons
 <section class="sec-s"><div class="wrap g2">${DB.d.industries.map((d,i)=>`<a class="pcard" href="#/industries/${d.slug}" data-r><div class="plate ar32">${plate(types[i],d.slug,i%2?'light':'dark',d.name)}<span class="tag">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(d.name)}</h3><p class="muted">${esc(d.summary)}</p></a>`).join('')}</div></section>${ctaBand('Talk to a sector specialist.','We will connect you with the team that knows your industry.')}`;
  return {title:'Industries',desc:'Industries served by Vantage Construct.',html,schema:[crumbSchema(cr)]}}
 function vIndustry({slug}){const d=DB.d.industries.find(x=>x.slug===slug);if(!d)return v404();const cr=[['Home','/'],['Industries','/industries'],[d.name,'/industries/'+d.slug]];
- const rel=pub('projects').filter(p=>d.pcats.includes(p.cat)).slice(0,3);const svc=pub('services').filter(s=>s.pcats.some(c=>d.pcats.includes(c))).slice(0,6);
+ const rel=doneP().filter(p=>d.pcats.includes(p.cat)).slice(0,3);const svc=pub('services').filter(s=>s.pcats.some(c=>d.pcats.includes(c))).slice(0,6);
  const html=`${phero('Industry',d.name,d.summary,cr)}
 <section class="sec-s"><div class="wrap g-73"><div><div class="eyebrow" data-r>What matters in ${esc(d.name.toLowerCase())}</div><div class="hl c2 mt2">${d.needs.map((n,i)=>`<div data-r><span class="num">0${i+1}</span><h4 class="d4 mt2">${esc(n)}</h4></div>`).join('')}</div></div><div><div class="eyebrow" data-r>Relevant services</div><ul class="blist mt2" data-r>${svc.map(s=>`<li><a href="#/services/${s.slug}">${esc(s.name)}</a></li>`).join('')}</ul></div></div></section>
 ${rel.length?`<section class="sec-s graph"><div class="wrap"><div class="eyebrow mb3" data-r>Selected projects</div><div class="g3">${rel.map(p=>pCard(p,'ar32')).join('')}</div></div></section>`:''}
@@ -1131,9 +1154,9 @@ function vPost({slug}){const p=findSlug('posts',slug);if(!p)return v404();const 
  return {title:p.title,desc:p.excerpt,html,schema:[crumbSchema(cr),{'@type':'Article',headline:p.title,datePublished:p.date,author:{'@type':'Person',name:p.author},publisher:{'@type':'Organization',name:'Vantage Construct'},description:p.excerpt}]}}
 
 /* ---------- CONTACT ---------- */
-function vContact(_,q){const cr=[['Home','/'],['Contact','/contact']];const S=DB.d.settings,O=DB.d.offices;const consult=q.get('type')==='consult';const svc=q.get('service');const sv=svc&&DB.d.services.find(s=>s.slug===svc);let files=[];
+function contactBlock(q){const S=DB.d.settings,O=DB.d.offices;const consult=q.get('type')==='consult';const svc=q.get('service');const sv=svc&&DB.d.services.find(s=>s.slug===svc);let files=[];
  const wa=S.whatsapp?`<a class="btn" href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener noreferrer">WhatsApp ${arrow}</a>`:`<span class="btn" aria-disabled="true" style="opacity:.45" title="Add a WhatsApp number in Admin → Settings">WhatsApp — not configured</span>`;
- const html=`${phero('Contact',consult?'Request a business consultation.':'Let’s talk about what you are building.','Reach the right team directly. For a detailed project quotation, use the project inquiry form.',cr,`<div class="btns mt3" data-r><a class="btn btn-cu" href="mailto:${esc(S.email)}">Email ${esc(S.email)}</a>${wa}<a class="btn" href="#/quote">Project quotation form ${arrow}</a></div>`)}
+ const html=`<section class="sec-s graph" id="contact"><div class="wrap"><div class="eyebrow" data-r>Contact us</div><h2 class="d2 split mt2">${splitWords(consult?'Request a business consultation.':'Let’s talk about what you are building.')}</h2><p class="lead mt2" data-r>Reach the right team directly — our offices, a message form, and inquiry tracking are all below. For a detailed project quotation, use the project inquiry form.</p><div class="btns mt3" data-r><a class="btn btn-cu" href="mailto:${esc(S.email)}">Email ${esc(S.email)}</a>${wa}<a class="btn" href="#/quote">Project quotation form ${arrow}</a></div></div></section>
 <section class="sec-s"><div class="wrap"><div class="g-73"><div class="map" data-r><svg viewBox="0 0 1000 560" role="img" aria-label="Stylised map of Vantage Construct offices"><defs><pattern id="mapdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="rgba(232,224,210,.13)"/></pattern></defs><rect width="1000" height="560" fill="url(#mapdots)"/>${[100,200,300,400].map(y=>`<line x1="0" y1="${y+40}" x2="1000" y2="${y+40}" stroke="rgba(232,224,210,.05)"/>`).join('')}${O.slice(1).map(o=>`<path d="M${O[0].x} ${O[0].y} Q${(O[0].x+o.x)/2} ${Math.min(O[0].y,o.y)-80} ${o.x} ${o.y}" fill="none" stroke="rgba(166,95,66,.5)" stroke-dasharray="3 5"/>`).join('')}${O.map((o,i)=>`<g class="pin" data-o="${i}" tabindex="0" role="button" aria-label="${esc(o.city)} office"><circle class="pulse" cx="${o.x}" cy="${o.y}" r="7" fill="#A65F42"/><circle cx="${o.x}" cy="${o.y}" r="6" fill="#A65F42" stroke="#E8E0D2" stroke-width="1.5"/><text x="${o.x+12}" y="${o.y-10}" fill="#E8E0D2" font-family="Space Grotesk,sans-serif" font-size="13" letter-spacing="1">${esc(o.city.toUpperCase())}</text></g>`).join('')}</svg><span class="mlabel" style="position:absolute;left:14px;bottom:12px;font:400 10.5px var(--fm);opacity:.6;letter-spacing:.08em">STYLISED OFFICE MAP · A GOOGLE MAPS OR MAPBOX EMBED CAN BE CONFIGURED</span></div>
  <div class="hl" style="align-self:stretch">${O.map((o,i)=>`<div class="office ${i?'':'on'}" data-o="${i}"><span class="num">${esc(o.kind)}</span><h4>${esc(o.city)}, ${esc(o.country)}</h4><p class="small muted">${esc(o.addr)}<br>${esc(o.phone)}</p></div>`).join('')}</div></div></div></section>
 <section class="sec-s light" id="cform"><div class="wrap g-37"><div><div class="eyebrow">${consult?'Business consultation':'General inquiry'}</div><h2 class="d3 mt2">${consult?'Book time with our specialists':'Send us a message'}</h2><p class="mt2" style="opacity:.75">We reply within two working days. Your message goes directly to the selected department.</p><p class="note">Contact details shown are demo placeholders.</p></div>
@@ -1146,7 +1169,7 @@ ${fld('message','Message','textarea',{req:1,full:1})}
 <label class="chk full"><input type="checkbox" name="privacy"> <span>I agree to the processing of my data to handle this inquiry. *</span></label>
 <div class="full"><button class="btn btn-cu">Send message ${arrow}</button></div></form></div></section>
 <section class="sec-s"><div class="wrap g-37"><div><div class="eyebrow">Inquiry tracking</div><h2 class="d3 mt2">Track a project inquiry</h2><p class="muted mt2">Use the inquiry ID from your confirmation. For full history and messaging, sign in to the <a class="link" href="#/portal">Client Portal</a>.</p></div><form class="form" id="trackInq" novalidate>${fld('ref','Inquiry ID','text',{req:1,ph:'VC-0000-XXXX'})}${fld('email','Email','email',{req:1})}<div class="full"><button class="btn btn-cu">Check status ${arrow}</button></div><div class="full" id="tiRes" aria-live="polite"></div></form></div></section>`;
- return {title:consult?'Business Consultation':'Contact',desc:'Contact Vantage Construct offices, request a consultation or send a general inquiry.',html,schema:[crumbSchema(cr),{'@type':'ContactPage',name:'Contact Vantage Construct'}],mount(){
+ return {html,mount(){
   const sel=i=>{$$('.office').forEach((o,j)=>o.classList.toggle('on',j===+i))};$$('.pin,.office').forEach(el=>{el.addEventListener('click',()=>sel(el.dataset.o));el.addEventListener('keydown',e=>{if(e.key==='Enter')sel(el.dataset.o)})});
   bindDrop('cDrop',FILE_RULES.any,5,files);const f=$('#contactForm');f.elements.consult.onchange=e=>$('#consultWrap').hidden=!e.target.checked;
   f.onsubmit=e=>{e.preventDefault();if(!validate(f,{name:{req:1,min:2},email:{req:1,email:1},phone:{phone:1},dept:{req:1},subject:{req:1,min:3},message:{req:1,min:10},privacy:{req:1,reqMsg:'Please accept to continue.'},cdate:{fn:v=>f.elements.consult.checked&&!v?'Choose a preferred date.':''}}))return;const sp=spamCheck(f);if(sp){toast(sp,true);return}
@@ -1155,8 +1178,34 @@ ${fld('message','Message','textarea',{req:1,full:1})}
    $('#cform .wrap').innerHTML=`<div class="confirm" style="grid-column:1/-1;border-color:var(--lineD)"><div class="eyebrow">Message received</div><div class="ref">Thank you, ${esc(v.name.split(' ')[0])}.</div><p>Your message has been routed to <b>${esc(v.dept)}</b>. We will respond to ${esc(v.email)} within two working days.</p><p class="note">Automatic email confirmations require an email service to be configured (Admin → Settings).</p></div>`};
   $('#trackInq').onsubmit=e=>{e.preventDefault();const t=e.target;if(!validate(t,{ref:{req:1},email:{req:1,email:1}}))return;const v=formData(t);const i=DB.t('inquiries').find(x=>x.ref.toUpperCase()===v.ref.toUpperCase()&&x.email.toLowerCase()===v.email.toLowerCase());
    $('#tiRes').innerHTML=i?`<div class="panel"><p class="small muted">${esc(i.ref)} · ${esc(i.category)} · submitted ${fmtDate(i.createdAt)}</p><p class="d4 mt1">Status: <span class="${sCls(i.status)}">${esc(i.status)}</span></p>${statusLine(i.status)}</div>`:'<p class="err">No inquiry found with those details.</p>'}}}}
+function vContact(p,q){return vAbout(p,q,true)}
 function statusLine(st){if(st==='Rejected')return '<p class="small muted mt1">This inquiry was not progressed. Contact us for details.</p>';const flow=STATUSES.filter(s=>s!=='Rejected'),k=flow.indexOf(st);return `<div class="stl">${flow.map((s,i)=>`<span class="${i<k?'done':i===k?'cur':''}">${esc(s)}</span>`).join('')}</div>`}
 
+/* ---------- SITE UPDATES (code-protected daily progress) ---------- */
+const API=(path,opts={})=>fetch('/api'+path,Object.assign({headers:{'content-type':'application/json'}},opts)).then(async r=>{let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error((j&&j.error)||('HTTP '+r.status)),{status:r.status});return j});
+function videoEmbed(u){u=String(u||'').trim();if(!/^https:\/\//i.test(u))return '';let m;
+ if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)))return `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Site video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+ if((m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{20,})/)))return `<div class="vid"><iframe src="https://drive.google.com/file/d/${m[1]}/preview" title="Site video" loading="lazy" allow="autoplay" allowfullscreen></iframe></div>`;
+ if((m=u.match(/vimeo\.com\/(\d+)/)))return `<div class="vid"><iframe src="https://player.vimeo.com/video/${m[1]}" title="Site video" loading="lazy" allowfullscreen></iframe></div>`;
+ if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return `<div class="vid"><video src="${esc(u)}" controls preload="metadata" playsinline></video></div>`;
+ return `<a class="link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open video ${arrow}</a>`}
+function siteResult(d){const E=(d.entries||[]).slice().sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at));const pr=E.length?E[0].progress:0;
+ return `<div class="sres" data-r><div class="sres-head"><div><span class="num">Verified project access</span><h2 class="d3 mt1">${esc(d.name)}</h2><p class="muted mt1">${esc(d.client||'')}${d.location?' · '+esc(d.location):''}</p></div><div class="sres-pr"><b>${+pr||0}%</b><span>overall progress</span></div></div><div class="proc-bar"><i style="transform:scaleX(${(+pr||0)/100})"></i></div>
+ <p class="small muted">${E.length} daily update${E.length===1?'':'s'}${E.length?' · last update '+fmtDate(E[0].date):''}</p>
+ ${E.length?E.map(e=>`<article class="sday"><div class="sday-date"><b>${esc(new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit'}))}</b><span>${esc(new Date(e.date+'T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}))}</span></div><div class="sday-body"><h3 class="d4">${esc(e.title)}</h3><p class="small muted">Progress ${+e.progress||0}%${e.weather?' · '+esc(e.weather):''}${e.workers?' · '+esc(e.workers)+' on site':''}</p>
+  <div class="sday-cols">${(e.done||[]).length?`<div><h5>Work completed today</h5><ul class="blist">${e.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${(e.pending||[]).length?`<div><h5>Pending / next</h5><ul class="blist">${e.pending.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>
+  ${e.note?`<p class="mt2">${esc(e.note)}</p>`:''}${(e.videos||[]).length?`<div class="svids">${e.videos.map(videoEmbed).join('')}</div>`:''}${(e.photos||[]).length?`<div class="sphotos">${e.photos.map((id,i)=>`<button data-lb="${i}" aria-label="Open photo ${i+1}"><div class="plate"><img src="/api/photo/${encodeURIComponent(id)}" alt="Site photo ${i+1} — ${esc(e.title)}" loading="lazy"></div></button>`).join('')}</div>`:''}</div></article>`).join(''):'<div class="empty">No daily updates have been posted for this project yet.</div>'}</div>`}
+function vSite(){const cr=[['Home','/'],['Site Updates','/site-updates']];
+ const html=`${phero('Client site updates','See today’s work on your site.','Every client receives a private project code. Enter it below to view daily progress reports, site videos and photos — visible only to people who hold the code.',cr)}
+<section class="sec-s"><div class="wrap"><form class="scode" id="scodeF" novalidate autocomplete="off"><label for="scode" class="lbl">Project access code</label><div class="scode-row"><input id="scode" name="code" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="e.g. VC-XXXX-XXXX" maxlength="20" aria-describedby="scodeHint"><button class="btn btn-cu">View updates ${arrow}</button></div><p class="hint" id="scodeHint">Codes are issued privately by your project manager. Codes are never listed on this website.</p></form><div id="sres" class="mt4" aria-live="polite"></div>
+<div class="hl c3 mt4" id="sinfo">${[['Private by design','Updates open only with the exact code. There is no public list of projects or codes.'],['Daily reporting','Work completed, pending activities, progress percentage, site videos and photos.'],['Ask for your code','Your project manager shares the code at contract signing. Lost it? Contact us.']].map(([t,d])=>`<div data-r><h4 class="d4">${t}</h4><p class="muted mt1">${d}</p></div>`).join('')}</div></div></section>`;
+ return {title:'Site Updates',desc:'Private daily site progress for Vantage Construct clients — enter your project access code.',html,schema:[crumbSchema(cr)],mount(){const f=$('#scodeF'),out=$('#sres');
+  f.onsubmit=async e=>{e.preventDefault();const code=f.elements.code.value.toUpperCase().replace(/\s+/g,'');if(code.length<6){out.innerHTML='<p class="err">Enter the full access code.</p>';return}
+   if(location.protocol==='file:'){out.innerHTML='<div class="panel"><p>Site Updates works on the live website only (it reads from the secure server).</p></div>';return}
+   const b=$('button',f);b.disabled=true;out.innerHTML='<p class="muted">Checking code…</p>';
+   try{const d=await API('/track',{method:'POST',body:JSON.stringify({code})});out.innerHTML=siteResult(d);$('#sinfo').hidden=true;initReveals(out);bindLightbox(out)}
+   catch(err){out.innerHTML=`<div class="panel"><p class="err">${err.status===404?'No project matches that code. Check the code and try again.':err.status===429?'Too many attempts. Please wait a minute and try again.':'Could not load updates right now. Please try again.'}</p></div>`}
+   finally{b.disabled=false}}}}}
 /* ---------- QUOTATION WIZARD ---------- */
 const Wizard={st:0,d:{},files:[],t0:0,steps:['Customer','Project','Budget & timeline','Documents','Review'],
  start(q){const c=AUTH.cust();this.st=0;this.files=[];this.t0=Date.now();this.d=c?{name:c.name,company:c.company||'',email:c.email,phone:c.phone||'',country:c.country||'',city:c.city||''}:{};if(q.get('cat'))this.d.category=q.get('cat');this.draw()},
@@ -1200,7 +1249,7 @@ function footer(){const S=DB.d.settings;return `<footer class="ftr"><div class="
 <div class="ftr-word" aria-hidden="true">VANTAGE</div><div class="ftr-bot"><span>© ${new Date().getFullYear()} ${esc(S.company)} — ${esc(S.tagline)} · Fictional company, demo content.</span><span><a href="#/privacy">Privacy</a> · <a href="#/portal">Client Portal</a> · <a href="#/admin">Admin</a></span></div></div></footer>`}
 function mountFooter(){const f=$('#newsForm');if(!f)return;f.dataset.t=Date.now()-3000;f.onsubmit=e=>{e.preventDefault();const em=f.elements.email.value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('Enter a valid email address.',true);return}if(f.elements.website.value)return;
  if(DB.t('subscribers').some(s=>s.email===em)){toast('You are already subscribed.');return}DB.insert('subscribers',{email:em});toast('Subscribed — thank you.');f.reset()}}
-const ROUTES=[['/',vHome],['/about',vAbout],['/services',vServices],['/services/:slug',vService],['/projects',vProjects],['/projects/:slug',vProject],['/process',vProcess],['/industries',vIndustries],['/industries/:slug',vIndustry],['/careers',vCareers],['/careers/:slug',vJob],['/insights',vInsights],['/insights/:slug',vPost],['/contact',vContact],['/quote',vQuote],['/portal',vPortal],['/privacy',vPrivacy],['/admin',vAdmin],['/admin/:mod',vAdmin]];
+const ROUTES=[['/',vHome],['/about',vAbout],['/services',vServices],['/services/:slug',vService],['/projects',vProjects],['/projects/:slug',vProject],['/process',vProcess],['/industries',vIndustries],['/industries/:slug',vIndustry],['/careers',vCareers],['/careers/:slug',vJob],['/insights',vInsights],['/insights/:slug',vPost],['/contact',vContact],['/quote',vQuote],['/site-updates',vSite],['/portal',vPortal],['/privacy',vPrivacy],['/admin',vAdmin],['/admin/:mod',vAdmin]];
 function parseHash(){let raw=location.hash.replace(/^#/,'')||'/';try{raw=decodeURI(raw)}catch(e){}const i=raw.indexOf('?');const p=i>-1?raw.slice(0,i):raw;return {path:(p.replace(/\/+$/,'')||'/'),q:new URLSearchParams(i>-1?raw.slice(i+1):'')}}
 function matchRoute(path){const b=path.split('/');for(const [p,fn] of ROUTES){const a=p.split('/');if(a.length!==b.length)continue;const params={};let ok=true;for(let i=0;i<a.length;i++){if(a[i][0]===':')params[a[i].slice(1)]=decodeURIComponent(b[i]);else if(a[i]!==b[i]){ok=false;break}}if(ok)return{fn,params}}return{fn:v404,params:{}}}
 let CUR_PATH=null;
@@ -1210,7 +1259,7 @@ function render(){const {path,q}=parseHash();const {fn,params}=matchRoute(path);
  if(CUR_PATH!==path)window.scrollTo(0,0);CUR_PATH=path;
  setMeta(v.title,v.desc,path,v.schema);updateNav(path);closeMnav();$$('form',main).forEach(f=>f.dataset.t=Date.now());
  try{v.mount&&v.mount(main,q,params)}catch(err){console.error(err)}
- if(!adm)mountFooter();initReveals(main);initCounters(main);track(path);onScroll(true)}
+ if(!adm){mountFooter();const ph=$('.phero',main);if(ph&&!ph.querySelector('.pbg')){const seg=path.split('/')[1]||'';const pr=seg==='projects'&&params.slug?DB.t('projects').find(x=>x.slug===params.slug):null;const sv=seg==='services'&&params.slug?DB.t('services').find(x=>x.slug===params.slug):null;try{initPageBg(ph,pr?pr.type:sv?({Construction:'tower',Engineering:'bridge',Design:'mixed',Management:'institutional'})[sv.cat]:(PBG[seg]||'tower'),pr?pr.slug:path)}catch(e){console.warn(e)}}}initReveals(main);initCounters(main);track(path);onScroll(true)}
 
 /* ---------- EFFECTS ---------- */
 let RIO;function initReveals(root){if(!RIO)RIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');RIO.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.06});
@@ -1324,7 +1373,7 @@ function buildHero(el,hero){
  function step(now){const t=(now-t0)/1000;
   const b=BUILD?ease(Math.min(1,t/BUILD))*.86+.02:.88;if(Math.abs(b-prevBuilt)>.0005){const lv=setBuilt(b);prevBuilt=b;if(lvl)lvl.textContent='L'+lv}
   const sc=Math.max(0,Math.min(1,scrollY/H()));st.s+=(sc-st.s)*.08;st.mx+=(st.tx-st.mx)*.04;st.my+=(st.ty-st.my)*.04;
-  const a=(REDUCE?.55:.55+t*.028)+st.mx*.1,R=(mobile?135:112)-st.s*34,y=16+st.s*62-st.my*5,k=mobile?0:24,ty2=34+st.s*58;
+  const a=(REDUCE?.55:.55+t*.028)+st.mx*.1,R=(mobile?230:185)-st.s*40,y=(mobile?40:26)+st.s*70-st.my*5,k=mobile?0:44,ty2=(mobile?78:60)+st.s*50;
   cam.position.set(Math.sin(a)*R,y,Math.cos(a)*R);cam.lookAt(-Math.cos(a)*k,ty2,Math.sin(a)*k);
   if(!REDUCE){const sa=-.4+t*.12;slew.rotation.y=sa;const tr=-14-Math.sin(t*.35)*12;trolley.position.set(tr,0,0);const hookY=HC-(prevBuilt*N*FH+6);cable.scale.y=Math.max(2,hookY);load.position.set(Math.sin(t*.9)*.25,-Math.max(2,hookY)-.3,0);load.rotation.y=Math.sin(t*.4)*.3;beacon.visible=Math.floor(t*1.4)%2===0;dust.rotation.y=t*.01;dust.position.y=Math.sin(t*.2)*2;
    if(angEl&&(++frameN%12===0))angEl.textContent=String(Math.round(((sa*180/Math.PI)%360+360)%360)).padStart(3,'0')+'°'}
@@ -1333,25 +1382,29 @@ function buildHero(el,hero){
  step(t0);st.raf=requestAnimationFrame(frame);
  return {dispose(){cancelAnimationFrame(st.raf);io.disconnect();removeEventListener('mousemove',onMove);removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',vis);disposeScene(scene);envRT.dispose();bgT.dispose();renderer.dispose();renderer.domElement.remove()}}}
 
-/* ---------- Project massing viewer ---------- */
+/* ---------- Massing models (project viewer + page backgrounds) ---------- */
+function massingBuild(T,type,seed,M){const g=new T.Group();const r=rng(seed);
+ const box=(w,h,d,x,z,y0=0,m=M.mat)=>{const geo=new T.BoxGeometry(w,h,d);const ms=new T.Mesh(geo,m);ms.position.set(x,y0+h/2,z);ms.castShadow=ms.receiveShadow=!!M.shadow;g.add(ms);const ln=new T.LineSegments(new T.EdgesGeometry(geo),M.edge);ln.position.copy(ms.position);g.add(ln);return ms};
+ const floors=(w,h,d,x,z,y0,step)=>{for(let y=y0+step;y<y0+h;y+=step){const pl=new T.Mesh(new T.BoxGeometry(w+.4,.25,d+.4),M.acc);pl.position.set(x,y,z);g.add(pl)}};
+ const line=(a,b)=>{g.add(new T.Line(new T.BufferGeometry().setFromPoints([a,b]),M.cable))};
+ const B={tower(){box(60,10,46,0,0);box(24,92,24,0,0,10,M.glass);floors(24,92,24,0,0,10,6);box(14,8,14,0,0,102,M.acc)},
+  bridge(){box(180,2,12,0,0,14);[-45,45].forEach(x=>{box(3,60,6,x,0);for(let i=1;i<=6;i++)[-1,1].forEach(s2=>line(new T.Vector3(x,56-i*3,0),new T.Vector3(x+s2*i*12,16,0)))});for(let x=-85;x<=85;x+=34)box(2.5,14,5,x,0)},
+  factory(){box(120,16,60,0,0);for(let i=0;i<10;i++)box(10,5,60,-54+i*12,0,16,M.acc);[0,1].forEach(i=>{const geo=new T.CylinderGeometry(6,6,30,24),c=new T.Mesh(geo,M.mat);c.position.set(76,15,-14+i*16);c.castShadow=!!M.shadow;g.add(c);const ln=new T.LineSegments(new T.EdgesGeometry(geo,30),M.edge);ln.position.copy(c.position);g.add(ln)})},
+  housing(){[[-30,60],[0,80],[30,48]].forEach(([x,h])=>{box(20,h,22,x,r()*10-5,0);floors(20,h,22,x,0,0,5)})},
+  institutional(){box(120,14,40,0,0);box(40,30,30,0,0,14,M.glass);floors(120,14,40,0,0,0,7)},
+  hotel(){box(70,12,50,0,0);box(26,78,22,4,0,12,M.glass);floors(26,78,22,4,0,12,5);box(30,3,26,4,0,90,M.acc)},
+  mixed(){box(110,12,60,0,0);[[-34,70],[0,92],[34,56]].forEach(([x,h])=>{box(20,h,20,x,0,12,M.glass);floors(20,h,20,x,0,12,6)});box(18,3,6,-17,0,60,M.acc)},
+  road(){const c=new T.CatmullRomCurve3([new T.Vector3(-90,1,30),new T.Vector3(-30,6,10),new T.Vector3(20,10,-10),new T.Vector3(90,10,-30)]);const tube=new T.Mesh(new T.TubeGeometry(c,80,3,4,false),M.mat);tube.scale.y=.4;g.add(tube);box(200,1,10,0,20);for(let i=0;i<6;i++){const pt=c.getPoint(.15+i*.15);box(2,pt.y*.4+2,2,pt.x,pt.z)}},
+  crane(){box(30,1,30,0,0);const H=110;for(let y=0;y<H;y+=6){box(4,6,4,0,0,y,M.glass)}box(70,2.5,3,-20,0,H,M.acc);box(18,2.5,3,24,0,H,M.acc);box(8,6,6,30,0,H-6,M.mat);line(new T.Vector3(0,H+14,0),new T.Vector3(-55,H+2.5,0));line(new T.Vector3(0,H+14,0),new T.Vector3(32,H+2.5,0));box(2,14,2,0,0,H+2.5,M.acc);line(new T.Vector3(-35,H,0),new T.Vector3(-35,H-40,0));box(16,2,6,-35,0,H-44,M.acc);box(26,40,26,-60,10,0);floors(26,40,26,-60,10,0,5)}};
+ (B[type]||B.tower)();return g}
+function webglBase(el,opts){const T=THREE;const r=new T.WebGLRenderer({antialias:true,alpha:!!opts.alpha,powerPreference:'low-power'});r.setPixelRatio(Math.min(devicePixelRatio||1,opts.maxDpr||2));r.setSize(Math.max(1,el.clientWidth),Math.max(1,el.clientHeight));r.outputEncoding=T.sRGBEncoding;return r}
 function initMassing(el,p){if(!el)return;if(!window.THREE||!webglOK()){el.insertAdjacentHTML('beforeend','<div class="fb"><div><b class="d4">3D viewer unavailable</b><p class="small mt1">WebGL or the 3D library could not load on this device.</p></div></div>');el.style.cursor='default';return}
- const T=THREE;let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false})}catch(e){return}
- const W=()=>Math.max(1,el.clientWidth),H=()=>Math.max(1,el.clientHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(W(),H());renderer.outputEncoding=T.sRGBEncoding;renderer.shadowMap.enabled=true;el.prepend(renderer.domElement);
+ const T=THREE;let renderer;try{renderer=webglBase(el,{})}catch(e){return}
+ const W=()=>Math.max(1,el.clientWidth),H=()=>Math.max(1,el.clientHeight);renderer.shadowMap.enabled=true;el.prepend(renderer.domElement);
  const scene=new T.Scene();scene.background=new T.Color(0x1b1d1c);scene.fog=new T.Fog(0x1b1d1c,180,420);const cam=new T.PerspectiveCamera(35,W()/H(),1,1000);
  scene.add(new T.HemisphereLight(0xe8e0d2,0x1b1d1c,.75));const dl=new T.DirectionalLight(0xffd2b0,1.25);dl.position.set(-60,90,50);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-90,right:90,top:90,bottom:-90});scene.add(dl);
- const mat=new T.MeshStandardMaterial({color:0xd9d0c1,roughness:.85}),acc=new T.MeshStandardMaterial({color:0xa65f42,roughness:.5,metalness:.3}),glassM=new T.MeshStandardMaterial({color:0x4a575c,roughness:.2,metalness:.5});
- const edgeM=new T.LineBasicMaterial({color:0x343735});const g=new T.Group();scene.add(g);
- const box=(w,h,d,x,z,y0=0,m=mat)=>{const geo=new T.BoxGeometry(w,h,d);const ms=new T.Mesh(geo,m);ms.position.set(x,y0+h/2,z);ms.castShadow=ms.receiveShadow=true;g.add(ms);const ln=new T.LineSegments(new T.EdgesGeometry(geo),edgeM);ln.position.copy(ms.position);g.add(ln);return ms};
- const floors=(w,h,d,x,z,y0,step)=>{for(let y=y0+step;y<y0+h;y+=step){const pl=new T.Mesh(new T.BoxGeometry(w+.4,.25,d+.4),acc);pl.position.set(x,y,z);g.add(pl)}};
- const r=rng(p.slug);
- ({tower(){box(60,10,46,0,0);box(24,92,24,0,0,10,glassM);floors(24,92,24,0,0,10,6);box(14,8,14,0,0,102,acc)},
-  bridge(){box(180,2,12,0,0,14);[-45,45].forEach(x=>{box(3,60,6,x,0);for(let i=1;i<=6;i++)[-1,1].forEach(s=>{const a=new T.Vector3(x,56-i*3,0),b=new T.Vector3(x+s*i*12,16,0);const geo=new T.BufferGeometry().setFromPoints([a,b]);g.add(new T.Line(geo,new T.LineBasicMaterial({color:0xa65f42})))})});for(let x=-85;x<=85;x+=34)box(2.5,14,5,x,0)},
-  factory(){box(120,16,60,0,0);for(let i=0;i<10;i++)box(10,5,60,-54+i*12,0,16,acc);[0,1].forEach(i=>{const c=new T.Mesh(new T.CylinderGeometry(6,6,30,24),mat);c.position.set(76,15,-14+i*16);c.castShadow=true;g.add(c)})},
-  housing(){[[-30,60],[0,80],[30,48]].forEach(([x,h])=>{box(20,h,22,x,r()*10-5,0);floors(20,h,22,x,0,0,5)})},
-  institutional(){box(120,14,40,0,0);box(40,30,30,0,0,14,glassM);floors(120,14,40,0,0,0,7)},
-  hotel(){box(70,12,50,0,0);box(26,78,22,4,0,12,glassM);floors(26,78,22,4,0,12,5);box(30,3,26,4,0,90,acc)},
-  mixed(){box(110,12,60,0,0);[[-34,70],[0,92],[34,56]].forEach(([x,h])=>{box(20,h,20,x,0,12,glassM);floors(20,h,20,x,0,12,6)});box(18,3,6,-17,0,60,acc)},
-  road(){const s=new T.CatmullRomCurve3([new T.Vector3(-90,1,30),new T.Vector3(-30,6,10),new T.Vector3(20,10,-10),new T.Vector3(90,10,-30)]);const tube=new T.Mesh(new T.TubeGeometry(s,80,3,4,false),mat);tube.scale.y=.4;tube.castShadow=true;g.add(tube);box(200,1,10,0,20);for(let i=0;i<6;i++){const pt=s.getPoint(.15+i*.15);box(2,pt.y*.4+2,2,pt.x,pt.z)}}}[p.type]||(()=>{}))();
+ const M={mat:new T.MeshStandardMaterial({color:0xd9d0c1,roughness:.85}),acc:new T.MeshStandardMaterial({color:0xa65f42,roughness:.5,metalness:.3}),glass:new T.MeshStandardMaterial({color:0x4a575c,roughness:.2,metalness:.5}),edge:new T.LineBasicMaterial({color:0x343735}),cable:new T.LineBasicMaterial({color:0xa65f42}),shadow:true};
+ const g=massingBuild(T,p.type,p.slug,M);scene.add(g);
  const gr=new T.Mesh(new T.CircleGeometry(160,64),new T.MeshStandardMaterial({color:0x232524,roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);const gh=new T.GridHelper(320,32,0x3d3f3e,0x2c2e2d);gh.position.y=.05;scene.add(gh);
  const bb=new T.Box3().setFromObject(g),size=bb.getSize(new T.Vector3()),R=Math.max(size.x,size.y,size.z)*1.55+40;const st={a:.8,e:.42,ta:.8,te:.42,drag:false,px:0,py:0,idle:0,run:true,raf:0};
  const down=e=>{st.drag=true;st.px=e.clientX;st.py=e.clientY;el.setPointerCapture&&el.setPointerCapture(e.pointerId)};
@@ -1363,6 +1416,28 @@ function initMassing(el,p){if(!el)return;if(!window.THREE||!webglOK()){el.insert
   cam.position.set(Math.sin(st.a)*Math.cos(st.e)*R,Math.sin(st.e)*R+size.y*.3,Math.cos(st.a)*Math.cos(st.e)*R);cam.lookAt(0,size.y*.35,0);renderer.render(scene,cam)}
  mstep(performance.now());st.raf=requestAnimationFrame(f);
  CLEAN.push(()=>{cancelAnimationFrame(st.raf);io.disconnect();removeEventListener('resize',rs);disposeScene(scene);renderer.dispose()})}
+
+/* ---------- Faint interactive 3D model behind every page heading ---------- */
+const PBG={about:'mixed',services:'tower',projects:'mixed',process:'crane',industries:'factory',careers:'crane','site-updates':'crane',insights:'bridge',quote:'tower',privacy:'institutional',portal:'tower'};
+function initPageBg(sec,type,seed){if(!sec||!window.THREE||!webglOK())return;const el=document.createElement('div');el.className='pbg';el.setAttribute('aria-hidden','true');sec.prepend(el);
+ const T=THREE;let renderer;try{renderer=webglBase(el,{alpha:true,maxDpr:1.5})}catch(e){el.remove();return}
+ el.appendChild(renderer.domElement);const W=()=>Math.max(1,el.clientWidth),H=()=>Math.max(1,el.clientHeight),mobile=()=>W()<760;
+ const scene=new T.Scene();const cam=new T.PerspectiveCamera(34,W()/H(),1,2000);
+ scene.add(new T.HemisphereLight(0xe8e0d2,0x171918,.9));const dl=new T.DirectionalLight(0xffc8a0,.9);dl.position.set(-80,120,60);scene.add(dl);
+ const M={mat:new T.MeshStandardMaterial({color:0xe8e0d2,roughness:.9,transparent:true,opacity:.1,depthWrite:false}),acc:new T.MeshStandardMaterial({color:0xa65f42,roughness:.6,transparent:true,opacity:.55,depthWrite:false}),glass:new T.MeshStandardMaterial({color:0xb5a58e,roughness:.4,transparent:true,opacity:.08,depthWrite:false}),edge:new T.LineBasicMaterial({color:0xe8e0d2,transparent:true,opacity:.5}),cable:new T.LineBasicMaterial({color:0xa65f42,transparent:true,opacity:.7})};
+ const g=massingBuild(T,type,seed||type,M);const bb=new T.Box3().setFromObject(g),c=bb.getCenter(new T.Vector3()),size=bb.getSize(new T.Vector3());g.position.set(-c.x,0,-c.z);const pivot=new T.Group();pivot.add(g);scene.add(pivot);
+ const grid=new T.GridHelper(Math.max(size.x,size.z)*2.4,24,0xa65f42,0x4a4c4b);grid.material.transparent=true;grid.material.opacity=.35;pivot.add(grid);
+ const R=Math.max(size.x,size.y,size.z)*1.9+60;const st={mx:0,my:0,tx:0,ty:0,run:true,raf:0,t0:performance.now(),sc:0};
+ const place=()=>{renderer.setSize(W(),H());cam.aspect=W()/H();if(mobile())cam.clearViewOffset();else cam.setViewOffset(W(),H(),-W()*.24,0,W(),H());cam.updateProjectionMatrix()};place();
+ const mv=e=>{st.tx=e.clientX/innerWidth*2-1;st.ty=e.clientY/innerHeight*2-1};addEventListener('mousemove',mv,{passive:true});
+ const io=new IntersectionObserver(es=>st.run=es[0].isIntersecting);io.observe(el);addEventListener('resize',place);
+ function step(now){const t=(now-st.t0)/1000;st.mx+=(st.tx-st.mx)*.05;st.my+=(st.ty-st.my)*.05;
+  pivot.rotation.y=(REDUCE?.7:.7+t*.12)+st.mx*.6;const e=.32+st.my*.12;const sy=Math.min(1,scrollY/Math.max(1,H()));
+  cam.position.set(0,Math.sin(e)*R+size.y*.35,Math.cos(e)*R*(1+sy*.15));cam.lookAt(0,size.y*.42,0);renderer.render(scene,cam)}
+ function f(now){st.raf=requestAnimationFrame(f);if(!st.run)return;try{step(now)}catch(err){console.warn(err);cancelAnimationFrame(st.raf);el.remove()}}
+ try{step(performance.now())}catch(err){console.warn(err);el.remove();renderer.dispose();return}
+ st.raf=requestAnimationFrame(f);
+ CLEAN.push(()=>{cancelAnimationFrame(st.raf);io.disconnect();removeEventListener('mousemove',mv);removeEventListener('resize',place);disposeScene(scene);renderer.dispose()})}
 /* ================= CLIENT PORTAL ================= */
 function download(name,content,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csvCell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -1407,7 +1482,7 @@ function portalAuth(q){const reg=q.get('register')==='1';const html=`<section cl
    notify('New client account',`${v.name} · ${em}`,'/admin/customers');await AUTH.login('cust',em,v.pw);toast('Account created'+(n?` — ${n} inquiry linked.`:'.'));location.hash='#/portal'}}}}
 
 /* ================= ADMIN ================= */
-const AGROUPS=[['Overview',[['dashboard','Dashboard'],['analytics','Analytics'],['notifications','Notification center']]],['Business',[['inquiries','Inquiries'],['quotations','Quotations'],['customers','Customers'],['messages','Contact submissions'],['newsletter','Newsletter subscribers']]],['Website content',[['projects','Projects'],['services','Services'],['categories','Categories'],['blog','Blog'],['testimonials','Testimonials'],['team','Team'],['media','Media library'],['pages','Website pages (CMS)'],['navigation','Navigation'],['seo','SEO']]],['Recruitment',[['jobs','Job listings'],['applications','Career applications']]],['System',[['users','Users'],['roles','Role permissions'],['settings','Website settings'],['audit','Security & audit logs']]]];
+const AGROUPS=[['Overview',[['dashboard','Dashboard'],['analytics','Analytics'],['notifications','Notification center']]],['Business',[['siteupdates','Site updates (client codes)'],['inquiries','Inquiries'],['quotations','Quotations'],['customers','Customers'],['messages','Contact submissions'],['newsletter','Newsletter subscribers']]],['Website content',[['projects','Projects'],['services','Services'],['categories','Categories'],['blog','Blog'],['testimonials','Testimonials'],['team','Team'],['media','Media library'],['pages','Website pages (CMS)'],['navigation','Navigation'],['seo','SEO']]],['Recruitment',[['jobs','Job listings'],['applications','Career applications']]],['System',[['users','Users'],['roles','Role permissions'],['settings','Website settings'],['audit','Security & audit logs']]]];
 const MODNAME=Object.fromEntries(AGROUPS.flatMap(g=>g[1]));
 const CRUD={
  projects:{tbl:'projects',slug:'name',cols:[['name','Project'],['cat','Category'],['loc','Location'],['status','Status','pill'],['published','Published','tog'],['featured','Homepage','tog']],search:['name','loc','cat'],filter:['cat',()=>DB.d.pcats],
@@ -1498,6 +1573,43 @@ function bars(list){const mx=Math.max(1,...list.map(x=>x[1]));return `<div class
 
 /* ---------- custom modules ---------- */
 const AMOD={
+
+ siteupdates(box,m,q,u){
+  if(location.protocol==='file:'){box.innerHTML='<div class="panel"><h3>Live website only</h3><p class="muted">Site updates are stored on the secure server, so this module works on the live website, not in the offline HTML file.</p></div>';return}
+  const KEYK='vc_sukey';let key=sess.get(KEYK);
+  const AA=(path,opts={})=>fetch('/api/admin'+path,Object.assign({},opts,{headers:{'content-type':'application/json',authorization:'Bearer '+key}})).then(async r=>{let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error((j&&j.error)||('HTTP '+r.status)),{status:r.status});return j});
+  const askKey=(msg)=>{box.innerHTML=`<div class="panel" style="max-width:560px"><h3>Site updates admin key</h3><p class="muted small">Enter the private key for client site updates. It is kept only for this browser session.</p>${msg?`<p class="err mt1">${esc(msg)}</p>`:''}<form id="skF" class="form mt2" style="grid-template-columns:1fr" novalidate>${fld('k','Admin key','password',{req:1,ac:'off'})}<button class="btn btn-cu btn-sm">Unlock</button></form></div>`;
+   $('#skF').onsubmit=e=>{e.preventDefault();key=e.target.elements.k.value.trim();if(!key)return;sess.set(KEYK,key);load()}};
+  const compress=f=>new Promise((res,rej)=>{if(!/^image\/(jpeg|png|webp)$/.test(f.type)){rej(new Error(f.name+': use JPG, PNG or WEBP'));return}const img=new Image();const url=URL.createObjectURL(f);img.onload=()=>{const sc=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);let d=c.toDataURL('image/jpeg',.8);if(d.length>1.9e6)d=c.toDataURL('image/jpeg',.6);res(d)};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(f.name+': could not read image'))};img.src=url});
+  async function load(){if(!key)return askKey();box.innerHTML='<p class="muted">Loading…</p>';let d;try{d=await AA('/sites')}catch(err){if(err.status===401){sess.del(KEYK);key=null;return askKey('That key is not correct.')}box.innerHTML=`<div class="panel"><p class="err">${esc(err.message)}</p></div>`;return}
+   const L=d.sites.sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
+   box.innerHTML=`<p class="note mb2">Each project gets a private code. Share it only with that client — they enter it on the public <a class="link" href="#/site-updates" target="_blank" rel="noopener">Site Updates</a> page to see your daily reports, videos and photos. Codes are never listed on the website.</p>
+   <form id="nsF" class="panel form mb2" novalidate><h3 class="full">Create a project code</h3>${fld('name','Project name','text',{req:1})}${fld('client','Client name','text')}${fld('location','Location','text')}<div style="align-self:end"><button class="btn btn-cu btn-sm">Create code</button></div></form>
+   <div class="tw"><table class="t"><thead><tr><th>Access code</th><th>Project</th><th>Client</th><th>Updates</th><th>Last update</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b style="letter-spacing:.08em">${esc(x.code)}</b></td><td>${esc(x.name||'')}</td><td>${esc(x.client||'')}</td><td>${x.n||0}</td><td>${x.last?fmtDate(x.last):'—'}</td><td class="acts"><button class="ab" data-open="${esc(x.code)}">Open</button><button class="ab" data-copy="${esc(x.code)}">Copy code</button><button class="ab del" data-delsite="${esc(x.code)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No project codes yet.</td></tr>'}</tbody></table></div><button class="ab mt2" id="sklock">Lock (forget key)</button>`;
+   $('#sklock').onclick=()=>{sess.del(KEYK);key=null;askKey()};
+   $('#nsF').onsubmit=async e=>{e.preventDefault();const f=e.target;if(!validate(f,{name:{req:1,min:2}}))return;const v=formData(f);try{const r=await AA('/sites',{method:'POST',body:JSON.stringify(v)});audit('Created site-update code',v.name);toast('Code created: '+r.site.code);await load();openSite(r.site.code)}catch(err){toast(err.message,true)}};
+   box.onclick=async e=>{const o=e.target.closest('[data-open]'),c=e.target.closest('[data-copy]'),dl=e.target.closest('[data-delsite]');
+    if(o)openSite(o.dataset.open);
+    if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Code copied.')}catch(err){prompt('Copy the code:',c.dataset.copy)}}
+    if(dl){if(!confirm(`Delete project ${dl.dataset.delsite} and all its updates and photos? The client code will stop working.`))return;try{await AA('/sites/'+dl.dataset.delsite,{method:'DELETE'});audit('Deleted site-update project',dl.dataset.delsite);toast('Deleted.');load()}catch(err){toast(err.message,true)}}}}
+  async function openSite(code){let site;try{site=(await AA('/sites/'+code)).site}catch(err){toast(err.message,true);return}
+   const share=`Your Vantage Construct site-update code: ${site.code}\nOpen ${location.origin}/#/site-updates and enter the code to see daily progress, videos and photos of ${site.name}.`;
+   const E=(site.entries||[]).slice().sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at));const today=new Date().toISOString().slice(0,10);let photos=[];
+   const d=openDrawer(`<span class="num">Site updates</span><h2 class="d3 mt1">${esc(site.name)}</h2><p class="muted">${esc(site.client||'')} ${site.location?'· '+esc(site.location):''}</p>
+    <div class="panel mt2"><span class="lbl">Client access code</span><p style="font:500 30px var(--fh);letter-spacing:.1em;color:var(--cu2)" class="mt1">${esc(site.code)}</p><textarea readonly style="width:100%;min-height:90px;margin-top:10px;background:none;border:1px solid var(--line);padding:10px;font-size:13px" aria-label="Message to send to client">${esc(share)}</textarea><button class="ab mt1" id="cpShare">Copy message for client</button></div>
+    <h4 class="mt3 mb2">Add daily update</h4><form id="enF" class="form" novalidate>${fld('date','Date','date',{req:1,value:today})}${fld('title','Title','text',{req:1,ph:'e.g. Level 12 slab poured'})}${fld('progress','Overall progress %','number',{req:1,attrs:'min="0" max="100"',value:E.length?E[0].progress:''})}${fld('weather','Weather (optional)','text',{ph:'Sunny, 34°C'})}${fld('workers','Workers on site (optional)','text',{ph:'e.g. 46'})}<div></div>${fld('done','Work completed today — one per line','textarea',{full:1})}${fld('pending','Pending / next — one per line','textarea',{full:1})}${fld('videos','Video links — one per line (YouTube, Google Drive, Vimeo or MP4)','textarea',{full:1,hint:'Upload the site video to YouTube (Unlisted) or Google Drive (anyone with the link), then paste the link here.'})}${fld('note','Note for the client (optional)','textarea',{full:1})}
+    <div class="full"><span class="lbl">Photos (up to 8 — compressed automatically)</span><input type="file" id="enPh" accept=".jpg,.jpeg,.png,.webp" multiple class="mt1"><div class="thumbs" id="enTh"></div></div><div class="full"><button class="btn btn-cu btn-sm" id="enBtn">Publish update</button></div></form>
+    <h4 class="mt3 mb2">Published updates (${E.length})</h4>${E.map(e=>`<div style="border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px"><div><b>${fmtDate(e.date)}</b> · ${esc(e.title)} <span class="muted small">· ${e.progress}% · ${(e.videos||[]).length} video · ${(e.photos||[]).length} photo</span></div><button class="ab del" data-delent="${esc(e.id)}">Delete</button></div>`).join('')||'<p class="small muted">No updates yet.</p>'}`);
+   $('#cpShare',d).onclick=async()=>{try{await navigator.clipboard.writeText(share);toast('Message copied.')}catch(err){toast('Select the text and copy it.',true)}};
+   const th=()=>{$('#enTh',d).innerHTML=photos.map((p,i)=>`<div><img src="${p}" alt="Photo ${i+1}"><button type="button" data-rp="${i}" aria-label="Remove photo">✕</button></div>`).join('')};
+   $('#enTh',d).onclick=e=>{const b=e.target.closest('[data-rp]');if(b){photos.splice(+b.dataset.rp,1);th()}};
+   $('#enPh',d).onchange=async e=>{for(const f of Array.from(e.target.files).slice(0,8-photos.length)){try{photos.push(await compress(f))}catch(err){toast(err.message,true)}}e.target.value='';th()};
+   $('#enF',d).onsubmit=async e=>{e.preventDefault();const f=e.target;if(!validate(f,{date:{req:1},title:{req:1,min:3},progress:{req:1,fn:v=>+v<0||+v>100?'Enter 0–100':''},videos:{fn:v=>v.split('\n').map(x=>x.trim()).filter(Boolean).some(x=>!/^https:\/\//i.test(x))?'Each link must start with https://':''}}))return;
+    const v=formData(f);const b=$('#enBtn',d);b.disabled=true;b.textContent='Publishing…';
+    try{await AA('/sites/'+site.code+'/entries',{method:'POST',body:JSON.stringify({date:v.date,title:v.title,progress:+v.progress,weather:v.weather,workers:v.workers,done:v.done,pending:v.pending,videos:v.videos,note:v.note,photos})});audit('Published site update',site.code+' · '+v.title);toast('Update published — the client can see it now.');load();openSite(site.code)}
+    catch(err){toast(err.message,true);b.disabled=false;b.textContent='Publish update'}};
+   d.onclick=async e=>{const b=e.target.closest('[data-delent]');if(!b)return;if(!confirm('Delete this update and its photos?'))return;try{await AA('/sites/'+site.code+'/entries/'+b.dataset.delent,{method:'DELETE'});audit('Deleted site update',site.code);toast('Deleted.');load();openSite(site.code)}catch(err){toast(err.message,true)}}}
+  load()},
  dashboard(box,m,q,u){const I=DB.t('inquiries'),P=DB.t('projects'),A=DB.d.analytics||{days:{}},vis=Object.values(A.days).reduce((a,b)=>a+b,0);
   const k=[['Website visitors',vis.toLocaleString('en-GB'),'30 days'],['Total inquiries',I.length,''],['New inquiries',I.filter(i=>i.status==='New').length,'awaiting review'],['Active projects',P.filter(p=>p.status==='In Progress').length,'in construction'],['Completed projects',P.filter(p=>p.status==='Completed').length,''],['Published projects',P.filter(p=>p.published).length,'on website'],['Pending quotations',DB.t('quotations').filter(x=>['Draft','Sent','Changes Requested'].includes(x.status)).length,''],['New applications',DB.t('applications').filter(a=>a.status==='Received').length,'']];
   const act=[...DB.t('inquiries').flatMap(i=>(i.thread||[]).filter(t=>t.from==='client').map(t=>[t.at,`${t.name} messaged on ${i.ref}`,'/admin/inquiries?id='+i.id])),...DB.t('inquiries').map(i=>[i.createdAt,`${i.company||i.name} submitted ${i.ref}`,'/admin/inquiries?id='+i.id]),...DB.t('customers').map(c=>[c.createdAt,`${c.name} created a portal account`,'/admin/customers'])].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);

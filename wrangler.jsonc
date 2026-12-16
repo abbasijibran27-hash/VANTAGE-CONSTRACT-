@@ -1,9 +1,15 @@
 {
-  // Static site: Cloudflare serves everything in ./public
+  // Static site in ./public; /api/* runs src/worker.js (client site updates)
   "name": "vantage-constract",
+  "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "SITE", "id": "a2721cd2df614ab58d751920f927159c" }
+  ]
 }
